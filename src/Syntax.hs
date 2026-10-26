@@ -17,9 +17,9 @@ data Cal =
   | CIndex Cal Cal Cal    -- M[i,j]
   deriving (Eq, Show)
 
-data Value = VNum Number | VMat [[Number]]
-    deriving (Eq, Show)
-
+data Value = VNum Number | VMat [[Number]] 
+    deriving (Eq, Show)                     --to allow for function outputting multiple values in the future, especially for matrix operations
+                  
 data BCal =
     BTrue
   | BFalse
