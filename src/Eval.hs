@@ -10,6 +10,10 @@ initialState _ = VNum 0
 update :: State -> Loc -> Value -> State
 update s l v l' = if l == l' then v else s l'
 
+sameShape :: Value -> Value -> Bool
+sameShape (VMat x) (VMat y) = map length x == map length y
+sameShape _ _ = error "Expected matrix, got number"
+
 arith :: (Number -> Number -> Number) -> Value -> Value -> Value
 arith op (VNum x) (VNum y) = VNum (op x y)
 arith op (VMat x) (VNum y) = VMat (map (map(\e -> op e y)) x)
