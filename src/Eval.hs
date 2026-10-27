@@ -1,5 +1,6 @@
 module Eval where
 import Syntax
+import Data.List (transpose)
 -- Semantics
 
 type State = Loc -> Value
@@ -14,10 +15,14 @@ sameShape :: Value -> Value -> Bool
 sameShape (VMat x) (VMat y) = map length x == map length y
 sameShape _ _ = error "Expected matrix, got number"
 
-arith :: (Number -> Number -> Number) -> Value -> Value -> Value
+arith :: (Number -> Number -> Number) -> Value -> Value -> Value -- TODO: check sameShape
 arith op (VNum x) (VNum y) = VNum (op x y)
 arith op (VMat x) (VNum y) = VMat (map (map(\e -> op e y)) x)
 arith op (VNum x) (VMat y) = VMat (map (map(\e -> op x e)) y)
+arith op (VMat x) (VMat y) = VMat(zipWith (zipWith (op)) x y)
+
+matMul :: ([[Number]] -> [[Number]] -> [[Number]]) --A@B
+matMul x y = map (\row -> map (\col -> sum (zipWith (*) row col) ) (transpose y)) x
 
 evCal :: State -> Cal -> Value
 evCal s (CNum n) = VNum n
@@ -27,8 +32,12 @@ evCal s (CLoc l) = case s l of
 evCal s (CPlus a b) = arith (+) (evCal s a) (evCal s b)
 evCal s (CSub  a b) = arith (-) (evCal s a) (evCal s b)
 evCal s (CMult a b) = arith (*) (evCal s a) (evCal s b)
-evCal s (CMat m) = undefined  -- Placeholder for matrix evaluation
-evCal s (CMatMul a b) = undefined  -- Placeholder for matrix multiplication
+evCal s (CMat m) = VMat (map (map (\e -> case evCal s e of
+                                           VNum n -> n
+                                           VMat _ ->  error "Expected number, got matrix")) m)
+evCal s (CMatMul a b) = case (evCal s a, evCal s b) of   -- TODO: shape check
+  (VMat x, VMat y) -> VMat(matMul x y)
+  _ -> error "Expected two matrix, got something else"
 evCal s (CIndex m i j) = undefined  -- Placeholder for matrix indexing
 
 evBCal :: State -> BCal -> Bool
