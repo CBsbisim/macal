@@ -26,9 +26,7 @@ matMul x y = map (\row -> map (\col -> sum (zipWith (*) row col) ) (transpose y)
 
 evCal :: State -> Cal -> Value
 evCal s (CNum n) = VNum n
-evCal s (CLoc l) = case s l of
-  VNum x -> VNum x
-  VMat _ -> error "Expected number, got matrix"
+evCal s (CLoc l) = s l
 evCal s (CPlus a b) = arith (+) (evCal s a) (evCal s b)
 evCal s (CSub  a b) = arith (-) (evCal s a) (evCal s b)
 evCal s (CMult a b) = arith (*) (evCal s a) (evCal s b)
@@ -38,7 +36,9 @@ evCal s (CMat m) = VMat (map (map (\e -> case evCal s e of
 evCal s (CMatMul a b) = case (evCal s a, evCal s b) of   -- TODO: shape check
   (VMat x, VMat y) -> VMat(matMul x y)
   _ -> error "Expected two matrix, got something else"
-evCal s (CIndex m i j) = undefined  -- Placeholder for matrix indexing
+evCal s (CIndex m i j) = case (evCal s m, evCal s i, evCal s j) of
+  (VMat x, VNum r, VNum c) -> VNum ((x !! fromInteger r) !! fromInteger c)
+  _ -> error "Indexing needs a matrix and two numbers"
 
 evBCal :: State -> BCal -> Bool
 evBCal s BTrue = True
