@@ -39,6 +39,12 @@ evCal s (CList ml) = VList (map (\e -> case evCal s e of
                                            VNum _ -> error "Expected 2D matrix, got number"
                                            VMat x -> x
                                            VList _ -> error "Expected 2D matrix, got 3D matrix") ml)
+evCal s (CGet b k) = case (evCal s b, evCal s k) of
+  (VList x, VNum k) -> VMat (x !! fromInteger k)
+  _ -> error "Get needs a batch and a number"
+evCal s (CLen b) = case evCal s b of
+  VList x -> VNum(toInteger(length x))
+  _       -> error "..."
 evCal s (CMatMul a b) = case (evCal s a, evCal s b) of   -- TODO: shape check
   (VMat x, VMat y) -> VMat(matMul x y)
   _ -> error "Expected two 2D matrix, got something else"

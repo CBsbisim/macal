@@ -13,7 +13,9 @@ data Cal =
   | CSub Cal Cal
   | CMult Cal Cal
   | CMat [[Cal]]            -- matrix literal
-  | CList [Cal]
+  | CList [Cal]            -- batch/3D matrix/matrix list
+  | CGet Cal Cal           -- batch[k]
+  | CLen Cal
   | CMatMul Cal Cal        -- A @ B
   | CIndex Cal Cal Cal    -- M[i,j]
   deriving (Eq, Show)
