@@ -1,0 +1,18 @@
+module Examples where
+import Syntax
+import Eval
+
+matFib :: Com
+matFib =
+  CAssign (Loc 1) (CMat [[CNum 1,CNum 0],[CNum 0,CNum 1]]) `CSeq`
+  CAssign (Loc 2) (CMat [[CNum 1,CNum 1],[CNum 1,CNum 0]]) `CSeq`
+  CAssign (Loc 3) (CNum 0) `CSeq`
+  CWhile(BNot (BLeq (CLoc (Loc 0)) (CLoc (Loc 3))))
+  (
+    CAssign (Loc 1) (CMatMul (CLoc (Loc 1)) (CLoc (Loc 2))) `CSeq`
+    CAssign (Loc 3) (CPlus (CLoc (Loc 3))(CNum 1))
+  ) `CSeq`
+  CAssign (Loc 0) (CIndex(CLoc (Loc 1))(CNum 0) (CNum 1))
+
+--take 15 (map (\n -> result (exCom matFib (initFromArgs [VNum n]))) [0..])
+  
