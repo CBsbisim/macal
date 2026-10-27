@@ -13,12 +13,17 @@ data Cal =
   | CSub Cal Cal
   | CMult Cal Cal
   | CMat [[Cal]]            -- matrix literal
+  | CList [Cal]
   | CMatMul Cal Cal        -- A @ B
   | CIndex Cal Cal Cal    -- M[i,j]
   deriving (Eq, Show)
 
-data Value = VNum Number | VMat [[Number]] 
-    deriving (Eq, Show)                     --to allow for function outputting multiple values in the future, especially for matrix operations
+--Different shapes of values supported
+data Value = VNum Number | VMat [[Number]] | VList [[[Number]]] -- VList: a batch of matrices, all of the same shape
+    deriving (Eq, Show)                     
+
+data Ty = TNum | TMat Integer Integer | TList Integer Integer Integer   --to store the shape of data
+    deriving (Eq, Show)
                   
 data BCal =
     BTrue

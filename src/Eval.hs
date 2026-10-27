@@ -20,6 +20,7 @@ arith op (VNum x) (VNum y) = VNum (op x y)
 arith op (VMat x) (VNum y) = VMat (map (map(\e -> op e y)) x)
 arith op (VNum x) (VMat y) = VMat (map (map(\e -> op x e)) y)
 arith op (VMat x) (VMat y) = VMat(zipWith (zipWith (op)) x y)
+arith _ _ _ = error "Arithmetic calculation for 3D matrix not supported"
 
 matMul :: ([[Number]] -> [[Number]] -> [[Number]]) --A@B
 matMul x y = map (\row -> map (\col -> sum (zipWith (*) row col) ) (transpose y)) x
@@ -32,13 +33,18 @@ evCal s (CSub  a b) = arith (-) (evCal s a) (evCal s b)
 evCal s (CMult a b) = arith (*) (evCal s a) (evCal s b)
 evCal s (CMat m) = VMat (map (map (\e -> case evCal s e of
                                            VNum n -> n
-                                           VMat _ ->  error "Expected number, got matrix")) m)
+                                           VMat _ ->  error "Expected number, got 2D matrix"
+                                           VList _ -> error "Expected number, got 3D matrix")) m)
+evCal s (CList ml) = VList (map (\e -> case evCal s e of
+                                           VNum _ -> error "Expected 2D matrix, got number"
+                                           VMat x -> x
+                                           VList _ -> error "Expected 2D matrix, got 3D matrix") ml)
 evCal s (CMatMul a b) = case (evCal s a, evCal s b) of   -- TODO: shape check
   (VMat x, VMat y) -> VMat(matMul x y)
-  _ -> error "Expected two matrix, got something else"
+  _ -> error "Expected two 2D matrix, got something else"
 evCal s (CIndex m i j) = case (evCal s m, evCal s i, evCal s j) of
   (VMat x, VNum r, VNum c) -> VNum ((x !! fromInteger r) !! fromInteger c)
-  _ -> error "Indexing needs a matrix and two numbers"
+  _ -> error "Indexing needs a 2D matrix and two numbers"
 
 evBCal :: State -> BCal -> Bool
 evBCal s BTrue = True
