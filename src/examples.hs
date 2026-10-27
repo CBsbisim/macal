@@ -37,6 +37,21 @@ fact =
 -- result(exCom fact(initFromArgs[VNum 5]))
 -- take 15 (map (\n -> result (exCom fact (initFromArgs [VNum n]))) [0..])
 
+fib :: Com
+fib = 
+    CAssign (Loc 1) (CNum 0) `CSeq`
+    CAssign (Loc 2) (CNum 1) `CSeq`
+    CAssign (Loc 3) (CNum 0) `CSeq`
+    CWhile(BNot (BLeq (CLoc (Loc 0)) (CLoc (Loc 3))))
+    (
+        CAssign (Loc 4) (CPlus (CLoc (Loc 1)) (CLoc (Loc 2)))`CSeq`
+        CAssign (Loc 1) (CLoc (Loc 2)) `CSeq`
+        CAssign (Loc 2) (CLoc (Loc 4)) `CSeq`
+        CAssign (Loc 3) (CPlus (CLoc (Loc 3)) (CNum 1))
+    )`CSeq`
+    CAssign (Loc 0) (CLoc (Loc 1))
+
+
 matFib :: Com
 matFib =
   CAssign (Loc 1) (CMat [[CNum 1,CNum 0],[CNum 0,CNum 1]]) `CSeq`
