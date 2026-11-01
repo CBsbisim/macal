@@ -81,13 +81,13 @@ matFib =
 ---- price: £k, area: m2, floors: int, bedrooms: int, age: int, noise: int 
 ---- Input:  Loc 0 = X, an n x 4 matrix (area m2, floors, bedrooms, age), one house per row
 ---- Output: Loc 0 = P, an n x 1 matrix of predicted prices (£k)
-housePriceBatch :: Com
-housePriceBatch =
+housePricePred :: Com
+housePricePred =
   -- w: 4 x 1 weights
   CAssign (Loc 1) (CMat [[CNum 3], [CNum 10], [CNum 15], [CNum (-2)]]) `CSeq`
   -- b: bias
   CAssign (Loc 2) (CNum 50) `CSeq`
   -- P = X @ w + b
   CAssign (Loc 0) (CPlus (CMatMul (CLoc (Loc 0)) (CLoc (Loc 1))) (CLoc (Loc 2)))
--- result (exec housePriceBatch (input [VMat [[80,2,3,10],[120,3,4,5],[60,1,2,30]]]))      -- expected: VMat [[335],[490],[210]]
--- result (exec housePriceBatch (input [VMat [[80,2,3]]]))      -- expected: error "Shape mismatch in @" (only 3 features)
+-- result (exec housePricePred (input [VMat [[80,2,3,10],[120,3,4,5],[60,1,2,30]]]))      -- expected: VMat [[335],[490],[210]]
+-- result (exec housePricePred (input [VMat [[80,2,3]]]))      -- expected: error "Shape mismatch in @" (only 3 features)

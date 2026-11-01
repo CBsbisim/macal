@@ -48,10 +48,10 @@ To see the first 15 results of a program:
 take 15 (map (\n -> result (exec fib (input [VNum n]))) [0..])
 ```
 
-`housePriceBatch` takes a whole matrix of data as its input:
+`housePricePred` takes a whole matrix of data as its input:
 
 ```haskell
-result (exec housePriceBatch (input [VMat [[80,2,3,10],[120,3,4,5],[60,1,2,30]]]))
+result (exec housePricePred (input [VMat [[80,2,3,10],[120,3,4,5],[60,1,2,30]]]))
 -- VMat [[335],[490],[210]]
 ```
 
@@ -68,7 +68,7 @@ evCal initialState (CTangent (CMult (CPlus (CNum 3) CEps) (CPlus (CNum 3) CEps))
 - **Input:** `input [v0, v1, ...]` puts the inputs into locations
   `Loc 0`, `Loc 1`, ... in order. Every other location starts as `VNum 0`.
   The required example programs take natural numbers (`VNum n`).
-  `housePriceBatch` takes a matrix (`VMat ...`).
+  `housePricePred` takes a matrix (`VMat ...`).
 - **Output:** `result` returns the value stored in `Loc 0` when the
   program finishes. For the required example programs this is a natural
   number (`VNum n`).
@@ -82,7 +82,7 @@ evCal initialState (CTangent (CMult (CPlus (CNum 3) CEps) (CPlus (CNum 3) CEps))
 | `fact` | n | n! | 0! = 1 |
 | `fib` | n | Fₙ | Loop that adds the previous two terms |
 | `matFib` | n | Fₙ | Multiplies by `[[1,1],[1,0]]` n times and reads entry `[0,1]` |
-| `housePriceBatch` | an n×4 matrix | an n×1 matrix | Predicts house prices with `X @ w + b` |
+| `housePricePred` | an n×4 matrix | an n×1 matrix | Predicts house prices with `X @ w + b` |
 
 `matFib` shows off Macal's matrix features: matrix literals, `@`,
 indexing, and variables that hold matrices. To see the matrix it builds:
@@ -91,7 +91,7 @@ indexing, and variables that hold matrices. To see the matrix it builds:
 exec matFib (input [VNum 10]) (Loc 1)     -- VMat [[89,55],[55,34]]
 ```
 
-`housePriceBatch` is a small multiple linear regression. Each row of the
+`housePricePred` is a small multiple linear regression. Each row of the
 input is one house: area (m²), floors, bedrooms and age (years). It
 multiplies the data by fixed weights `w = (3, 10, 15, -2)` and adds a
 bias `b = 50`, giving one predicted price (in £k) per house. The weights
