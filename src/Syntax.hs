@@ -12,12 +12,17 @@ data Cal =
   | CPlus Cal Cal
   | CSub Cal Cal
   | CMult Cal Cal
-  | CMat [[Cal]]            -- matrix literal
+  -- matrix literal
+  | CMat [[Cal]]
   | CList [Cal]            -- batch/3D matrix/matrix list
   | CGet Cal Cal           -- batch[k]
   | CLen Cal
   | CMatMul Cal Cal        -- A @ B
   | CIndex Cal Cal Cal    -- M[i,j]
+  --Dual number operations
+  | CEps
+  | CTangent Cal
+  | CPrimal Cal
   deriving (Eq, Show)
 
 --Different shapes of values supported

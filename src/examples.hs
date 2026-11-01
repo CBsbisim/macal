@@ -4,7 +4,7 @@ import Eval
 
 add :: Com
 add = CAssign (Loc 0) (CPlus (CLoc (Loc 0))(CLoc (Loc 1)))
--- result (exCom add (initFromArgs [VNum 1, VNum 2]))
+-- result (exec add (input [VNum 1, VNum 2]))
 
 half :: Com
 half = 
@@ -17,8 +17,8 @@ half =
     )
     `CSeq`
     CAssign (Loc 0) (CLoc (Loc 2))
--- result (exCom half (initFromArgs [VNum 7]))
--- take 15 (map (\n -> result (exCom half (initFromArgs [VNum n]))) [0..])
+-- result (exec half (input [VNum 7]))
+-- take 15 (map (\n -> result (exec half (input [VNum n]))) [0..])
 
 fact :: Com
 fact = 
@@ -33,9 +33,9 @@ fact =
         )`CSeq`
         CAssign (Loc 0)(CLoc (Loc 2))
     )
--- result(exCom fact(initFromArgs[VNum 0]))
--- result(exCom fact(initFromArgs[VNum 5]))
--- take 15 (map (\n -> result (exCom fact (initFromArgs [VNum n]))) [0..])
+-- result(exec fact(input[VNum 0]))
+-- result(exec fact(input[VNum 5]))
+-- take 15 (map (\n -> result (exec fact (input [VNum n]))) [0..])
 
 fib :: Com
 fib = 
@@ -64,6 +64,6 @@ matFib =
   ) `CSeq`
   CAssign (Loc 0) (CIndex(CLoc (Loc 1))(CNum 0) (CNum 1))
 
--- take 15 (map (\n -> result (exCom matFib (initFromArgs [VNum n]))) [0..])
--- take 15 (map (\n -> exCom matFib (initFromArgs [VNum n])(Loc 1)) [0..])
+-- take 15 (map (\n -> result (exec matFib (input [VNum n]))) [0..])
+-- take 15 (map (\n -> exec matFib (input [VNum n])(Loc 1)) [0..])
   

@@ -42,6 +42,7 @@ evCal s (CNum n) = VNum n
 evCal s (CLoc l) = s l
 evCal s (CPlus a b) = arith (+) (evCal s a) (evCal s b)
 evCal s (CSub  a b) = arith (-) (evCal s a) (evCal s b)
+-- matrix
 evCal s (CMult a b) = case (evCal s a, evCal s b) of
   (VDual x y, _) -> dualMul (VDual x y) (evCal s b)
   (_, VDual m n) -> dualMul (evCal s a) (VDual m n)
@@ -70,6 +71,14 @@ evCal s (CMatMul a b) = case (evCal s a, evCal s b) of
 evCal s (CIndex m i j) = case (evCal s m, evCal s i, evCal s j) of
   (VMat x, VNum r, VNum c) -> VNum ((x !! fromInteger r) !! fromInteger c)
   _ -> error "Indexing needs a 2D matrix and two numbers"
+-- dual
+evCal s (CEps) = VDual 0 1
+evCal s (CTangent b) = case evCal s b of
+  VDual _ y -> VNum y
+  _ -> error "Expected dual number for tangent"
+evCal s (CPrimal a) = case evCal s a of
+  VDual x _ -> VNum x
+  _ -> error "Expected dual number for primal"
 
 evBCal :: State -> BCal -> Bool
 evBCal s BTrue = True
