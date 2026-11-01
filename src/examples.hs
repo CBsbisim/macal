@@ -3,7 +3,8 @@ import Syntax
 import Eval
 
 ------------------------------------------------------------------------
--- Brief examples of programs in Macal
+-- Brief Examples of Programs in Macal
+
 add :: Com
 add = CAssign (Loc 0) (CPlus (CLoc (Loc 0))(CLoc (Loc 1)))
 -- result (exec add (input [VNum 1, VNum 2]))
@@ -56,9 +57,10 @@ fib =
 -- result(exec fib(input[VNum 5]))
 
 ------------------------------------------------------------------------
--- Matrix Example of Macal: 
+-- Matrix Examples in Macal
 
--- Compute the nth Fibonacci number using matrix exponentiation
+-- compute the nth Fibonacci number using matrix exponentiation
+
 matFib :: Com
 matFib =
   CAssign (Loc 1) (CMat [[CNum 1,CNum 0],[CNum 0,CNum 1]]) `CSeq`
@@ -73,7 +75,8 @@ matFib =
 -- take 15 (map (\n -> result (exec matFib (input [VNum n]))) [0..])
 -- take 15 (map (\n -> exec matFib (input [VNum n])(Loc 1)) [0..])
 
--- Price prediction using multilinear regression
+-- price prediction using multilinear regression
+
 ---- price = 3 * area + 10 * floors + 15 * bedrooms - 2 * age + 50(noise)
 ---- price: £k, area: m2, floors: int, bedrooms: int, age: int, noise: int 
 ---- Input:  Loc 0 = X, an n x 4 matrix (area m2, floors, bedrooms, age), one house per row

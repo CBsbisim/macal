@@ -16,13 +16,13 @@ data Cal =
   | CMat [[Cal]]
   | CMatMul Cal Cal        -- A @ B
   | CIndex Cal Cal Cal    -- M[i,j]
-  --Dual number operations
+  -- dual number operations
   | CEps
   | CTangent Cal
   | CPrimal Cal
   deriving (Eq, Show)
 
---Different shapes of values supported
+-- Different shapes of values supported
 data Value = VNum Number | VDual Integer Integer | VMat [[Number]]
     deriving (Eq, Show)                     
 

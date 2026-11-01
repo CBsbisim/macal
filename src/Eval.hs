@@ -1,6 +1,7 @@
 module Eval where
 import Syntax
 import Data.List (transpose)
+
 -- Semantics
 
 type State = Loc -> Value
@@ -10,6 +11,8 @@ initialState _ = VNum 0
 
 update :: State -> Loc -> Value -> State
 update s l v l' = if l == l' then v else s l'
+
+-- Calculation of values
 
 sameShape :: Value -> Value -> Bool
 sameShape (VMat x) (VMat y) = map length x == map length y
@@ -36,6 +39,8 @@ dualMul _ _ = error "Dual numbers cannot be multiplied with matrices"
 
 matMul :: ([[Number]] -> [[Number]] -> [[Number]]) --A@B
 matMul x y = map (\row -> map (\col -> sum (zipWith (*) row col) ) (transpose y)) x
+
+-- Value evaluation
 
 evCal :: State -> Cal -> Value
 evCal s (CNum n) = VNum n
