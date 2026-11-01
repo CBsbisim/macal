@@ -73,25 +73,18 @@ matFib =
 -- take 15 (map (\n -> result (exec matFib (input [VNum n]))) [0..])
 -- take 15 (map (\n -> exec matFib (input [VNum n])(Loc 1)) [0..])
 
--- Price prediction using linear regression
--- price = 3 * area + 10 * floors + 15 * bedrooms - 2 * age + noise
--- price: £k area: m2, floors: int, bedrooms: int, age: int, noise: int
-housePrice :: Com
-housePrice =
-  -- X: 5 houses x 4 features (area, floors, bedrooms, age)
-  CAssign (Loc 1) (CMat [ [CNum 80,  CNum 2, CNum 3, CNum 10]
-                        , [CNum 120, CNum 3, CNum 4, CNum 5]
-                        , [CNum 60,  CNum 1, CNum 2, CNum 30]
-                        , [CNum 150, CNum 2, CNum 5, CNum 2]
-                        , [CNum 95,  CNum 2, CNum 3, CNum 20] ]) `CSeq`
+-- Price prediction using multilinear regression
+---- price = 3 * area + 10 * floors + 15 * bedrooms - 2 * age + 50(noise)
+---- price: £k, area: m2, floors: int, bedrooms: int, age: int, noise: int 
+---- Input:  Loc 0 = X, an n x 4 matrix (area m2, floors, bedrooms, age), one house per row
+---- Output: Loc 0 = P, an n x 1 matrix of predicted prices (£k)
+housePriceBatch :: Com
+housePriceBatch =
   -- w: 4 x 1 weights
-  CAssign (Loc 2) (CMat [[CNum 3], [CNum 10], [CNum 15], [CNum (-2)]]) `CSeq`
+  CAssign (Loc 1) (CMat [[CNum 3], [CNum 10], [CNum 15], [CNum (-2)]]) `CSeq`
   -- b: bias
-  CAssign (Loc 3) (CNum 50) `CSeq`
-  -- P = X @ w + b: 5 x 1 predicted prices
-  CAssign (Loc 4) (CPlus (CMatMul (CLoc (Loc 1)) (CLoc (Loc 2))) (CLoc (Loc 3))) `CSeq`
-  -- output the price of house i
-  CAssign (Loc 0) (CIndex (CLoc (Loc 4)) (CLoc (Loc 0)) (CNum 0))
--- result (exec housePrice (input [VNum 0]))
--- take 5 (map (\i -> result (exec housePrice (input [VNum i]))) [0..])
--- expected: 335, 490, 210, 591, 360
+  CAssign (Loc 2) (CNum 50) `CSeq`
+  -- P = X @ w + b
+  CAssign (Loc 0) (CPlus (CMatMul (CLoc (Loc 0)) (CLoc (Loc 1))) (CLoc (Loc 2)))
+-- result (exec housePriceBatch (input [VMat [[80,2,3,10],[120,3,4,5],[60,1,2,30]]]))      -- expected: VMat [[335],[490],[210]]
+-- result (exec housePriceBatch (input [VMat [[80,2,3]]]))      -- expected: error "Shape mismatch in @" (only 3 features)
