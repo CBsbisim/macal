@@ -1,7 +1,7 @@
 # Macal
 
 Macal (**ma**trix **cal**culation) extends IMP with
-matrices and batches of matrices as first-class values, with operators
+matrices as first-class values, with operators
 modelled on NumPy.
 
 The interpreter is written in Haskell.
@@ -79,14 +79,11 @@ boolean expressions. It adds the following expressions.
 | Concrete syntax (planned) | Abstract syntax | Meaning |
 |---|---|---|
 | `[[1,2],[3,4]]` | `CMat [[Cal]]` | Matrix literal. Entries can be expressions. |
-| `[A, B, C]` | `CList [Cal]` | Batch: a list of matrices of the same shape |
 | `A + B`, `A - B`, `A * B` | `CPlus`, `CSub`, `CMult` | Element-wise, like NumPy. Works on number with number, matrix with matrix, and number with matrix. |
 | `A @ B` | `CMatMul` | Linear-algebra matrix product |
 | `M[i,j]` | `CIndex` | Entry in row i, column j (0-based) |
-| `batch[k]` | `CGet` | The k-th matrix in a batch (0-based) |
-| `len(batch)` | `CLen` | Number of matrices in a batch |
 
-Values are numbers (`VNum`), matrices (`VMat`) and batches (`VList`).
+Values are numbers (`VNum`), dual numbers (`VDual`) and matrices (`VMat`).
 
 ## Precision and limitations
 

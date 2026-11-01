@@ -14,9 +14,6 @@ data Cal =
   | CMult Cal Cal
   -- matrix literal
   | CMat [[Cal]]
-  | CList [Cal]            -- batch/3D matrix/matrix list
-  | CGet Cal Cal           -- batch[k]
-  | CLen Cal
   | CMatMul Cal Cal        -- A @ B
   | CIndex Cal Cal Cal    -- M[i,j]
   --Dual number operations
@@ -26,10 +23,10 @@ data Cal =
   deriving (Eq, Show)
 
 --Different shapes of values supported
-data Value = VNum Number | VDual Integer Integer | VMat [[Number]] | VList [[[Number]]] -- VList: a batch of matrices, all of the same shape
+data Value = VNum Number | VDual Integer Integer | VMat [[Number]]
     deriving (Eq, Show)                     
 
-data Ty = TNum | TMat Integer Integer | TList Integer Integer Integer   --to store the shape of data
+data Ty = TNum | TMat Integer Integer   --to store the shape of data
     deriving (Eq, Show)
                   
 data BCal =

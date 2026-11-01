@@ -26,7 +26,7 @@ arith op (VMat x) (VMat y) =
 arith op (VDual a b) (VDual c d) = VDual (op a c) (op b d)
 arith op (VNum n) (VDual c d) = VDual (op n c) (op 0 d)
 arith op (VDual a b) (VNum n) = VDual (op a n) (op b 0)
-arith _ _ _ = error "Arithmetic calculation for 3D matrix not supported"
+arith _ _ _ = error "Dual numbers cannot be combined with matrices"
 
 dualMul :: Value -> Value -> Value
 dualMul (VDual a b) (VNum c) = VDual (a*c) (b*c)
@@ -51,17 +51,7 @@ evCal s (CMult a b) = case (evCal s a, evCal s b) of
 evCal s (CMat m) = VMat (map (map (\e -> case evCal s e of
                                            VNum n -> n
                                            VMat _ ->  error "Expected number, got 2D matrix"
-                                           VList _ -> error "Expected number, got 3D matrix")) m)
-evCal s (CList ml) = VList (map (\e -> case evCal s e of
-                                           VNum _ -> error "Expected 2D matrix, got number"
-                                           VMat x -> x
-                                           VList _ -> error "Expected 2D matrix, got 3D matrix") ml)
-evCal s (CGet b k) = case (evCal s b, evCal s k) of
-  (VList x, VNum k) -> VMat (x !! fromInteger k)
-  _ -> error "Get needs a batch and a number"
-evCal s (CLen b) = case evCal s b of
-  VList x -> VNum(toInteger(length x))
-  _       -> error "..."
+                                           VDual _ _ -> error "Matrix entries cannot be dual numbers")) m)
 evCal s (CMatMul a b) = case (evCal s a, evCal s b) of 
   (VMat x, VMat y) -> 
     if length (head x) == length y
