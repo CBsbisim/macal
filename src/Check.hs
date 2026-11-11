@@ -50,8 +50,18 @@ checkCom env (CAssign l e) =
     in \loc -> if loc == l then t else env loc
 checkCom env (CSkip) = env
 checkCom env (CSeq c1 c2) = checkCom (checkCom env c1) c2
-checkCom env (CIf _ c1 c2) = checkCom (checkCom env c1) c2
-checkCom env (CWhile _ c)  = checkCom env c
+
+checkCom env (CIf _ c1 c2) = 
+    let env1 = checkCom env c1
+        env2 = checkCom env c2
+    in \loc -> if env1 loc == env2 loc 
+            then env1 loc 
+            else error "Type mismatch in branches of if statement"
+checkCom env (CWhile _ c)  = 
+    let env' = checkCom env c
+    in \loc -> if env' loc == env loc 
+            then env loc 
+            else error "Type mismatch in while loop body"
 
 -- initial enviroment for type checking
 typeOf :: Value -> Ty
