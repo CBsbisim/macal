@@ -47,3 +47,14 @@ checkCom env (CSkip) = env
 checkCom env (CSeq c1 c2) = checkCom (checkCom env c1) c2
 checkCom env (CIf _ c1 c2) = checkCom (checkCom env c1) c2
 checkCom env (CWhile _ c)  = checkCom env c
+
+typeOf :: Value -> Ty
+typeOf (VNum _) = TNum
+typeOf (VMat m) = TMat (toInteger(length m)) (toInteger(length (head m)))
+typeOf (VDual _ _) = TNum
+
+inputEnv :: [Value] -> TyEnv
+inputEnv args = foldl (\ env (i,n) -> \loc -> if loc == Loc i then typeOf n else env loc) initialEnv $ zip [0..] args
+
+initialEnv :: TyEnv
+initialEnv _ = TNum
