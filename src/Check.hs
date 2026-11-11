@@ -38,3 +38,12 @@ checkCal env (CIndex m i j) = case (checkCal env m, checkCal env i, checkCal env
 checkCal env CEps         = TNum
 checkCal env (CTangent e) = TNum
 checkCal env (CPrimal e)  = TNum
+
+checkCom :: TyEnv -> Com -> TyEnv
+checkCom env (CAssign l e) = 
+    let t = checkCal env e
+    in \loc -> if loc == l then t else env loc
+checkCom env (CSkip) = env
+checkCom env (CSeq c1 c2) = checkCom (checkCom env c1) c2
+checkCom env (CIf _ c1 c2) = checkCom (checkCom env c1) c2
+checkCom env (CWhile _ c)  = checkCom env c
