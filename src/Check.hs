@@ -16,7 +16,7 @@ elemTy ta tb = case (ta, tb) of
 
 -- Type Checking   
 
--- Type checking for expressions
+-- type checking for expressions
 checkCal :: TyEnv -> Cal -> Ty
 checkCal env (CNum _) = TNum
 checkCal env (CMat m) 
