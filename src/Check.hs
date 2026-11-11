@@ -38,11 +38,6 @@ checkCal env (CIndex m i j) = case (checkCal env m, checkCal env i, checkCal env
     (TMat r c, TNum, TNum) -> TNum
     _ -> error "Indexing requires a matrix and two numbers"
 
--- simple type operations for dual numbers
-checkCal env CEps         = TNum
-checkCal env (CTangent e) = TNum
-checkCal env (CPrimal e)  = TNum
-
 -- type checking for commands
 checkCom :: TyEnv -> Com -> TyEnv
 checkCom env (CAssign l e) = 
