@@ -3,6 +3,7 @@ import Syntax
 
 type TyEnv = Loc -> Ty
 
+-- Type Checking Tool for arithmetic operations.
 elemTy :: Ty -> Ty -> Ty
 elemTy ta tb = case (ta, tb) of
     (TNum, TNum) -> TNum
@@ -13,7 +14,9 @@ elemTy ta tb = case (ta, tb) of
         then TMat m n
         else error "Shape mismatch in element-wise arithmetic operation"
 
--- Type checking    
+-- Type Checking   
+
+-- Type checking for expressions
 checkCal :: TyEnv -> Cal -> Ty
 checkCal env (CNum _) = TNum
 checkCal env (CMat m) 
@@ -23,22 +26,24 @@ checkCal env (CMat m)
     | otherwise = TMat (toInteger(length m)) (toInteger(length (head m)))
     where isNum e = checkCal env e == TNum
 checkCal env (CLoc l) = env l
+
+-- element-wise matrix operations
 checkCal env (CPlus a b) = elemTy (checkCal env a) (checkCal env b)
 checkCal env (CSub  a b) = elemTy (checkCal env a) (checkCal env b)
 checkCal env (CMult a b) = elemTy (checkCal env a) (checkCal env b)
-
 checkCal env (CMatMul a b) = case (checkCal env a, checkCal env b) of
     (TMat m n, TMat p q) -> if n == p then TMat m q else error "Shape mismatch in matrix multiplication"
     _ -> error "Matrix multiplication requires two matrices"
-
 checkCal env (CIndex m i j) = case (checkCal env m, checkCal env i, checkCal env j) of 
     (TMat r c, TNum, TNum) -> TNum
     _ -> error "Indexing requires a matrix and two numbers"
 
+-- simple type operations for dual numbers
 checkCal env CEps         = TNum
 checkCal env (CTangent e) = TNum
 checkCal env (CPrimal e)  = TNum
 
+-- type checking for commands
 checkCom :: TyEnv -> Com -> TyEnv
 checkCom env (CAssign l e) = 
     let t = checkCal env e
@@ -48,11 +53,13 @@ checkCom env (CSeq c1 c2) = checkCom (checkCom env c1) c2
 checkCom env (CIf _ c1 c2) = checkCom (checkCom env c1) c2
 checkCom env (CWhile _ c)  = checkCom env c
 
+-- initial enviroment for type checking
 typeOf :: Value -> Ty
 typeOf (VNum _) = TNum
 typeOf (VMat m) = TMat (toInteger(length m)) (toInteger(length (head m)))
 typeOf (VDual _ _) = TNum
 
+-- AI wrote this function, need to figure out later!!!!
 inputEnv :: [Value] -> TyEnv
 inputEnv args = foldl (\ env (i,n) -> \loc -> if loc == Loc i then typeOf n else env loc) initialEnv $ zip [0..] args
 
