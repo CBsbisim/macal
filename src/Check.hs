@@ -1,6 +1,9 @@
 module Check where
 import Syntax
 
+-- The static checker tracks shapes only; dual numbers are treated as numbers, and misuse of dual numbers with matrices is caught at runtime.
+-- Conditions in if and while are not checked statically; comparing a matrix with ≤ is caught at runtime.
+
 type TyEnv = Loc -> Ty
 
 -- Type Checking Tool for arithmetic operations.
