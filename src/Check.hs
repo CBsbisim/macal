@@ -1,0 +1,40 @@
+module Check where
+import Syntax
+
+type TyEnv = Loc -> Ty
+
+elemTy :: Ty -> Ty -> Ty
+elemTy ta tb = case (ta, tb) of
+    (TNum, TNum) -> TNum
+    (TMat m n, TNum) -> TMat m n
+    (TNum, TMat m n) -> TMat m n
+    (TMat m n, TMat p q) -> 
+        if m == p && n == q
+        then TMat m n
+        else error "Shape mismatch in element-wise arithmetic operation"
+
+-- Type checking    
+checkCal :: TyEnv -> Cal -> Ty
+checkCal env (CNum _) = TNum
+checkCal env (CMat m) 
+    | null m = error "Matrix cannot be empty"
+    | any (\row -> length row /= length (head m)) m = error "Row lengths should be the same in matrix"
+    | not (all isNum (concat m)) = error "Matrix entries should be numbers"
+    | otherwise = TMat (toInteger(length m)) (toInteger(length (head m)))
+    where isNum e = checkCal env e == TNum
+checkCal env (CLoc l) = env l
+checkCal env (CPlus a b) = elemTy (checkCal env a) (checkCal env b)
+checkCal env (CSub  a b) = elemTy (checkCal env a) (checkCal env b)
+checkCal env (CMult a b) = elemTy (checkCal env a) (checkCal env b)
+
+checkCal env (CMatMul a b) = case (checkCal env a, checkCal env b) of
+    (TMat m n, TMat p q) -> if n == p then TMat m q else error "Shape mismatch in matrix multiplication"
+    _ -> error "Matrix multiplication requires two matrices"
+
+checkCal env (CIndex m i j) = case (checkCal env m, checkCal env i, checkCal env j) of 
+    (TMat r c, TNum, TNum) -> TNum
+    _ -> error "Indexing requires a matrix and two numbers"
+
+checkCal env CEps         = TNum
+checkCal env (CTangent e) = TNum
+checkCal env (CPrimal e)  = TNum
