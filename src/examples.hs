@@ -108,3 +108,4 @@ derivative =
   ) `CSeq`
   CAssign (Loc 0) (CTangent (CLoc (Loc 2)))
 -- result (exec derivative (input [VNum 2]))      -- expected: VNum 12
+-- take 6 (map (\a -> result (exec derivative (input [VNum a]))) [0..])
