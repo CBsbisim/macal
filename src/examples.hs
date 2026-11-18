@@ -91,3 +91,20 @@ housePricePred =
   CAssign (Loc 0) (CPlus (CMatMul (CLoc (Loc 0)) (CLoc (Loc 1))) (CLoc (Loc 2)))
 -- result (exec housePricePred (input [VMat [[80,2,3,10],[120,3,4,5],[60,1,2,30]]]))      -- expected: VMat [[335],[490],[210]]
 -- result (exec housePricePred (input [VMat [[80,2,3]]]))      -- expected: error "Shape mismatch in @" (only 3 features)
+
+-- get the derivative of f(x) = x^3 at x = a
+
+---- Input: a
+---- Output: f'(a) = 3 * a^2
+derivative :: Com
+derivative =
+  CAssign (Loc 1) (CPlus (CLoc (Loc 0)) (CEps)) `CSeq`
+  CAssign (Loc 2) (CNum 1) `CSeq`
+  CAssign (Loc 3) (CNum 0) `CSeq`
+  CWhile(BNot (BLeq (CNum 3) (CLoc (Loc 3))))
+  (
+    CAssign (Loc 2) (CMult (CLoc (Loc 2)) (CLoc (Loc 1))) `CSeq`
+    CAssign (Loc 3) (CPlus (CLoc (Loc 3)) (CNum 1))
+  ) `CSeq`
+  CAssign (Loc 0) (CTangent (CLoc (Loc 2)))
+-- result (exec derivative (input [VNum 2]))      -- expected: VNum 12
