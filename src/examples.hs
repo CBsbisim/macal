@@ -95,6 +95,24 @@ housePricePred =
 ------------------------------------------------------------------------
 -- Dual Numbers Examples in Macal
 
+-- get the derivative of f(x) = x^n at x = a
+
+---- Input: a, n
+---- Output: f'(a) = n * a^(n-1)
+derivativeofxn :: Com
+derivativeofxn =
+  CAssign (Loc 2) (CPlus (CLoc (Loc 0)) (CEps)) `CSeq`
+  CAssign (Loc 3) (CNum 1) `CSeq`
+  CAssign (Loc 4) (CNum 0) `CSeq`
+  CWhile(BNot (BLeq (CLoc (Loc 1)) (CLoc (Loc 4))))
+  (
+    CAssign (Loc 3) (CMult (CLoc (Loc 3)) (CLoc (Loc 2))) `CSeq`
+    CAssign (Loc 4) (CPlus (CLoc (Loc 4)) (CNum 1))
+  ) `CSeq`
+  CAssign (Loc 0) (CTangent (CLoc (Loc 3)))
+-- result (exec derivativeofxn (input [VNum 2, VNum 3]))
+-- take 6 (map (\a -> result (exec derivativeofxn (input [VNum a, VNum 3]))) [0..])
+
 -- get the derivative of polynomial function, for instance, f(x) = x^3 + 2 * x^2 + 3 * x + 4 at a = a
 
 ---- f(x) could be separated into f(x) = x^3 + 2 * x^2 + 3 * x + 4 = (x^3) + (2 * x^2) + (3 * x) + (4)
@@ -136,7 +154,8 @@ derivativePoly n =
 ---- Output: f'(a) = n * a^(n-1)
 derivative :: Com
 derivative = derivativePoly 1
--- result (exec derivative (input [VMat [[1, 3]], VNum 2]))
+-- result (exec derivative (input [VMat [[1, 3]], VNum 2]])
+-- take 6 (map (\a -> result (exec derivative (input [VMat [[1, 3]], VNum a]))) [0..])
 
 
 
