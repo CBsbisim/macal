@@ -92,6 +92,9 @@ housePricePred =
 -- result (exec housePricePred (input [VMat [[80,2,3,10],[120,3,4,5],[60,1,2,30]]]))      -- expected: VMat [[335],[490],[210]]
 -- result (exec housePricePred (input [VMat [[80,2,3]]]))      -- expected: error "Shape mismatch in @" (only 3 features)
 
+------------------------------------------------------------------------
+-- Dual Numbers Examples in Macal
+
 -- get the derivative of f(x) = x^3 at x = a
 
 ---- Input: a
