@@ -113,15 +113,15 @@ derivative =
 -- result (exec derivative (input [VNum 2]))      -- expected: VNum 12
 -- take 6 (map (\a -> result (exec derivative (input [VNum a]))) [0..])
 
--- get the derivative of f(x) = x^3 + 2 * x^2 + 3 * x + 4 at a = a
+-- get the derivative of polynomial function, for instance, f(x) = x^3 + 2 * x^2 + 3 * x + 4 at a = a
 
 ---- f(x) could be separated into f(x) = x^3 + 2 * x^2 + 3 * x + 4 = (x^3) + (2 * x^2) + (3 * x) + (4)
 ---- VMat [[1,3],[2,2],[3,1],[4,0]] is the representation of f(x) in Macal
 
 ---- Tool: computes c * (a + eps)^e using c in Loc 5 and e in Loc 6,
 ---- and adds the result to total in Loc 3.
-compileTerm :: Com
-compileTerm =
+getDual :: Com
+getDual =
   CAssign (Loc 7) (CNum 1) `CSeq`                                   -- term = 1
   CAssign (Loc 8) (CNum 0) `CSeq`                                   -- k = 0
   CWhile (BNot (BLeq (CLoc (Loc 6)) (CLoc (Loc 8))))                 -- while (k < e)
@@ -131,7 +131,7 @@ compileTerm =
   ) `CSeq`
   CAssign (Loc 3) (CPlus (CLoc (Loc 3)) (CMult (CLoc (Loc 5)) (CLoc (Loc 7))))
 
----- Main program: computes the derivative of a polynomial f(x)
+---- Main program: computes the total derivative of a polynomial f(x)
 derivativePoly :: Integer -> Com
 derivativePoly n =
   CAssign (Loc 2) (CPlus (CLoc (Loc 1)) CEps) `CSeq`
@@ -141,7 +141,7 @@ derivativePoly n =
   (
     CAssign (Loc 5) (CIndex (CLoc (Loc 0)) (CLoc (Loc 4)) (CNum 0)) `CSeq`
     CAssign (Loc 6) (CIndex (CLoc (Loc 0)) (CLoc (Loc 4)) (CNum 1)) `CSeq`
-    compileTerm `CSeq`
+    getDual `CSeq`
     CAssign (Loc 4) (CPlus (CLoc (Loc 4)) (CNum 1))
   ) `CSeq`
   CAssign (Loc 0) (CTangent (CLoc (Loc 3)))
