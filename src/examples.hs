@@ -112,3 +112,46 @@ derivative =
   CAssign (Loc 0) (CTangent (CLoc (Loc 2)))
 -- result (exec derivative (input [VNum 2]))      -- expected: VNum 12
 -- take 6 (map (\a -> result (exec derivative (input [VNum a]))) [0..])
+
+-- get the derivative of f(x) = x^3 + 2 * x^2 + 3 * x + 4 at a = a
+
+---- f(x) could be sperated into f(x) = x^3 + 2 * x^2 + 3 * x + 4 = (x^3) + (2 * x^2) + (3 * x) + (4)
+---- VMat [[1,3],[2,2],[3,1],[4,0]] is the representation of f(x) in Macal
+
+---- Inner block: computes c * (a + eps)^e using c in Loc 5 and e in Loc 6,
+---- and adds the result to total in Loc 3.
+compileTerm :: Com
+compileTerm =
+  CAssign (Loc 7) (CNum 1) `CSeq`                                   -- term = 1
+  CAssign (Loc 8) (CNum 0) `CSeq`                                   -- k = 0
+  CWhile (BNot (BLeq (CLoc (Loc 6)) (CLoc (Loc 8))))                 -- while (k < e)
+  (
+    CAssign (Loc 7) (CMult (CLoc (Loc 7)) (CLoc (Loc 2))) `CSeq`    -- term = term * (a + eps)
+    CAssign (Loc 8) (CPlus (CLoc (Loc 8)) (CNum 1))                 -- k = k + 1
+  ) `CSeq`
+  CAssign (Loc 3) (CPlus (CLoc (Loc 3)) (CMult (CLoc (Loc 5)) (CLoc (Loc 7))))
+
+---- Outer program: takes the number of rows `n` (from TMat n 2),
+---- reads VMat from Loc 0 and VNum a from Loc 1, and stores f'(a) in Loc 0.
+derivativePoly :: Integer -> Com
+derivativePoly n =
+  CAssign (Loc 2) (CPlus (CLoc (Loc 1)) CEps) `CSeq`
+  CAssign (Loc 3) (CNum 0) `CSeq`
+  CAssign (Loc 4) (CNum 0) `CSeq`
+  CWhile (BNot (BLeq (CNum n) (CLoc (Loc 4))))
+  (
+    CAssign (Loc 5) (CIndex (CLoc (Loc 0)) (CLoc (Loc 4)) (CNum 0)) `CSeq`
+    CAssign (Loc 6) (CIndex (CLoc (Loc 0)) (CLoc (Loc 4)) (CNum 1)) `CSeq`
+    compileTerm `CSeq`
+    CAssign (Loc 4) (CPlus (CLoc (Loc 4)) (CNum 1))
+  ) `CSeq`
+  CAssign (Loc 0) (CTangent (CLoc (Loc 3)))
+-- result (exec (derivativePoly 4) (input [VMat [[1, 3], [2, 2], [3, 1], [4, 0]], VNum 2]))
+-- map (\a -> result (exec (derivativePoly 4) (input [VMat [[1, 3], [2, 2], [3, 1], [4, 0]], VNum a]))) [0..5]
+
+
+
+
+
+
+

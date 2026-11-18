@@ -1,0 +1,16 @@
+x := a + eps;
+total := 0;
+i := 0;
+while i < n do {
+  c := M[i, 0];
+  e := M[i, 1];
+  term := 1;
+  k := 0;
+  while k < e do {
+    term := term · x;
+    k := k + 1
+  };
+  total := total + c · term;
+  i := i + 1
+};
+M := tangent(total)
