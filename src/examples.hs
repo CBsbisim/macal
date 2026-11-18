@@ -115,10 +115,10 @@ derivative =
 
 -- get the derivative of f(x) = x^3 + 2 * x^2 + 3 * x + 4 at a = a
 
----- f(x) could be sperated into f(x) = x^3 + 2 * x^2 + 3 * x + 4 = (x^3) + (2 * x^2) + (3 * x) + (4)
+---- f(x) could be separated into f(x) = x^3 + 2 * x^2 + 3 * x + 4 = (x^3) + (2 * x^2) + (3 * x) + (4)
 ---- VMat [[1,3],[2,2],[3,1],[4,0]] is the representation of f(x) in Macal
 
----- Inner block: computes c * (a + eps)^e using c in Loc 5 and e in Loc 6,
+---- Tool: computes c * (a + eps)^e using c in Loc 5 and e in Loc 6,
 ---- and adds the result to total in Loc 3.
 compileTerm :: Com
 compileTerm =
@@ -131,8 +131,7 @@ compileTerm =
   ) `CSeq`
   CAssign (Loc 3) (CPlus (CLoc (Loc 3)) (CMult (CLoc (Loc 5)) (CLoc (Loc 7))))
 
----- Outer program: takes the number of rows `n` (from TMat n 2),
----- reads VMat from Loc 0 and VNum a from Loc 1, and stores f'(a) in Loc 0.
+---- Main program: computes the derivative of a polynomial f(x)
 derivativePoly :: Integer -> Com
 derivativePoly n =
   CAssign (Loc 2) (CPlus (CLoc (Loc 1)) CEps) `CSeq`
