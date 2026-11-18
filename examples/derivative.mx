@@ -1,4 +1,4 @@
-x  := x0 + eps;     -- 输入 a 在 x0 里，给它加上 ε
+x  := x0 + eps;     
 y  := 1;
 i  := 0;
 while i < 3 do {
