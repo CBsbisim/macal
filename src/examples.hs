@@ -95,30 +95,12 @@ housePricePred =
 ------------------------------------------------------------------------
 -- Dual Numbers Examples in Macal
 
--- get the derivative of f(x) = x^3 at x = a
-
----- Input: a
----- Output: f'(a) = 3 * a^2
-derivative :: Com
-derivative =
-  CAssign (Loc 1) (CPlus (CLoc (Loc 0)) (CEps)) `CSeq`
-  CAssign (Loc 2) (CNum 1) `CSeq`
-  CAssign (Loc 3) (CNum 0) `CSeq`
-  CWhile(BNot (BLeq (CNum 3) (CLoc (Loc 3))))
-  (
-    CAssign (Loc 2) (CMult (CLoc (Loc 2)) (CLoc (Loc 1))) `CSeq`
-    CAssign (Loc 3) (CPlus (CLoc (Loc 3)) (CNum 1))
-  ) `CSeq`
-  CAssign (Loc 0) (CTangent (CLoc (Loc 2)))
--- result (exec derivative (input [VNum 2]))      -- expected: VNum 12
--- take 6 (map (\a -> result (exec derivative (input [VNum a]))) [0..])
-
 -- get the derivative of polynomial function, for instance, f(x) = x^3 + 2 * x^2 + 3 * x + 4 at a = a
 
 ---- f(x) could be separated into f(x) = x^3 + 2 * x^2 + 3 * x + 4 = (x^3) + (2 * x^2) + (3 * x) + (4)
 ---- VMat [[1,3],[2,2],[3,1],[4,0]] is the representation of f(x) in Macal
 
----- Tool: computes c * (a + eps)^e using c in Loc 5 and e in Loc 6,
+-- Tool: computes c * (a + eps)^e using c in Loc 5 and e in Loc 6,
 ---- and adds the result to total in Loc 3.
 getDual :: Com
 getDual =
@@ -131,7 +113,7 @@ getDual =
   ) `CSeq`
   CAssign (Loc 3) (CPlus (CLoc (Loc 3)) (CMult (CLoc (Loc 5)) (CLoc (Loc 7))))
 
----- Main program: computes the total derivative of a polynomial f(x)
+-- Main program: computes the total derivative of a polynomial f(x)
 derivativePoly :: Integer -> Com
 derivativePoly n =
   CAssign (Loc 2) (CPlus (CLoc (Loc 1)) CEps) `CSeq`
@@ -148,6 +130,13 @@ derivativePoly n =
 -- result (exec (derivativePoly 4) (input [VMat [[1, 3], [2, 2], [3, 1], [4, 0]], VNum 2]))
 -- map (\a -> result (exec (derivativePoly 4) (input [VMat [[1, 3], [2, 2], [3, 1], [4, 0]], VNum a]))) [0..5]
 
+-- get the derivative of f(x) = x^n at x = a, using getDual and derivativePoly
+
+---- Input: VMat [[1, n]], VNum a
+---- Output: f'(a) = n * a^(n-1)
+derivative :: Com
+derivative = derivativePoly 1
+-- result (exec derivative (input [VMat [[1, 3]], VNum 2]))
 
 
 

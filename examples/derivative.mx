@@ -1,8 +1,16 @@
-x:= x0 + eps;     
-y:= 1;
-i:= 0;
-while i < 3 do {
-  y := y · x;
-  i := i + 1
+x2 := x1 + eps;
+x3 := 0;
+x4 := 0;
+while x4 < 1 do {
+  x5 := x0[x4, 0];
+  x6 := x0[x4, 1];
+  x7 := 1;
+  x8 := 0;
+  while x8 < x6 do {
+    x7 := x7 · x2;
+    x8 := x8 + 1
+  };
+  x3 := x3 + x5 · x7;
+  x4 := x4 + 1
 };
-x0 := tangent(y)
+x0 := tangent(x3)
