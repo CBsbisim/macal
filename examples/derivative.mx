@@ -1,0 +1,8 @@
+x  := x0 + eps;     -- 输入 a 在 x0 里，给它加上 ε
+y  := 1;
+i  := 0;
+while i < 3 do {
+  y := y · x;
+  i := i + 1
+};
+x0 := tangent(y)
