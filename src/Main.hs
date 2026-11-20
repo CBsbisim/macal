@@ -2,7 +2,7 @@ module Main where
 
 import Check (checkCom, inputEnv)
 import Eval (evCal, exec, input, result)
-import Parser (parseMatrix, parseProgram, tokenize)
+import Parser (parseAtom, parseProgram, tokenize)
 import Syntax (Value (..))
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
@@ -15,7 +15,7 @@ parseCliVal s =
     Just n -> Right (VNum n)
     Nothing -> do
       toks <- tokenize s
-      (matExpr, _, rest) <- parseMatrix [] toks
+      (matExpr, _, rest) <- parseAtom [] toks
       if null rest
         then Right (evCal (\_ -> VNum 0) matExpr)
         else Left $ "Unexpected trailing tokens in argument: " ++ show rest
