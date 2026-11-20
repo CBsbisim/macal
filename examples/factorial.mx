@@ -1,1 +1,11 @@
- 
+if x0 = 0 then
+  x0 := 1
+else {
+  cur := x0;
+  acc := x0;
+  while 2 <= cur do {
+    cur := cur - 1;
+    acc := acc * cur
+  };
+  x0 := acc
+}

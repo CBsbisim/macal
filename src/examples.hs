@@ -156,9 +156,3 @@ derivative :: Com
 derivative = derivativePoly 1
 -- result (exec derivative (input [VMat [[1, 3]], VNum 2]])
 -- take 6 (map (\a -> result (exec derivative (input [VMat [[1, 3]], VNum a]))) [0..])
-
-
-
-
-
-

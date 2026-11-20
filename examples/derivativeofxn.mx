@@ -1,8 +1,8 @@
 x  := x0 + eps;     
 y  := 1;
 i  := 0;
-while i < n do {
-  y := y · x;
+while i < x1 do {
+  y := y * x;
   i := i + 1
 };
 x0 := tangent(y)
