@@ -1,7 +1,7 @@
 module Main where
 
-import Check (checkCom)
-import Eval (evCal, exec, input, inputEnv, result)
+import Check (checkCom, inputEnv)
+import Eval (evCal, exec, input, result)
 import Parser (parseMatrix, parseProgram, tokenize)
 import Syntax (Value (..))
 import System.Environment (getArgs)
