@@ -1,150 +1,111 @@
-# Macal
+# MACAL
 
-Macal (**ma**trix **cal**culation) extends IMP with matrices as
-first-class values, with operators modelled on NumPy. It also has dual
-numbers, which let a program compute derivatives automatically
-(forward-mode automatic differentiation).
+**MACAL** (**ma**trix **cal**culation) is a minimalist imperative programming language that unifies scalars, two-dimensional matrices, and dual numbers as first-class concepts for matrix computation and forward-mode automatic differentiation[cite: 2]. The interpreter is implemented in Haskell, supporting both concrete syntax programs (`.mx` files via the CLI) and direct AST execution in GHCi.
 
-The interpreter is written in Haskell.
-
-## Status
-
-| Part | Status |
-|---|---|
-| Abstract syntax (`src/Syntax.hs`) | Done |
-| Evaluator (`src/Eval.hs`) | Done |
-| Runtime shape checks for `+`, `-`, `*` and `@` | Done |
-| Dual numbers (`eps`, `tangent`, `primal`) | Done |
-| Example programs as Haskell syntax trees (`src/examples.hs`) | Done |
-| Parser for concrete syntax (`src/Parser.hs`) | Not started |
-| Command-line entry point (`src/Main.hs`) | Not started |
-| Static shape checking | Optional |
-
-Until the parser is written, programs are written directly as abstract
-syntax trees in Haskell and run in GHCi.
+> **Note on AI Assistance & Troubleshooting:** This `README.md`, `src/Parser.hs`, and `src/Main.hs` were generated with AI assistance, and the AI-generated `Parser.hs` and `Main.hs` were subsequently debugged and refined through troubleshooting so that they conform to **MACAL** grammar rules, fixed `x<n>` location mapping, and CLI argument handling[cite: 2].
 
 ## Requirements
 
-- GHC (tested with GHC 9.10.3). No extra packages are needed.
+- GHC (tested with GHC 9.10.3). No extra packages are required.
 
-## Running the examples
+## Building and Running
 
-From the repository root:
+### Command-Line Interface (`src/Main.hs`)
 
+Compile the executable from the repository root:
+
+```bat
+ghc -O2 -isrc src/Main.hs -o macal
 ```
-ghci -isrc src/examples.hs
+
+Run a `.mx` program with integer and/or matrix literal arguments:
+
+```bat
+.\macal.exe examples/matfib.mx 6
+.\macal.exe examples/polyderivative.mx "[[1,3],[2,2],[3,1],[4,0]]" 2 4
 ```
 
-Then run a program on some inputs:
+### GHCi (`src/Examples.hs`)
+
+Load the examples module directly in GHCi:
+
+```bat
+ghci -isrc src/Examples.hs
+```
+
+Run programs or inspect expressions directly:
 
 ```haskell
 result (exec fact (input [VNum 5]))       -- VNum 120
 result (exec matFib (input [VNum 10]))    -- VNum 55
-```
-
-To see the first 15 results of a program:
-
-```haskell
 take 15 (map (\n -> result (exec fib (input [VNum n]))) [0..])
-```
-
-`housePricePred` takes a whole matrix of data as its input:
-
-```haskell
 result (exec housePricePred (input [VMat [[80,2,3,10],[120,3,4,5],[60,1,2,30]]]))
 -- VMat [[335],[490],[210]]
-```
 
-Dual numbers can be tried directly on expressions. This computes the
-value and the derivative of x² at x = 3:
-
-```haskell
 evCal initialState (CPrimal  (CMult (CPlus (CNum 3) CEps) (CPlus (CNum 3) CEps)))   -- VNum 9
 evCal initialState (CTangent (CMult (CPlus (CNum 3) CEps) (CPlus (CNum 3) CEps)))   -- VNum 6
 ```
 
-## Input and output convention
+## Input and Output Convention
 
-- **Input:** `input [v0, v1, ...]` puts the inputs into locations
-  `Loc 0`, `Loc 1`, ... in order. Every other location starts as `VNum 0`.
-  The required example programs take natural numbers (`VNum n`).
-  `housePricePred` takes a matrix (`VMat ...`).
-- **Output:** `result` returns the value stored in `Loc 0` when the
-  program finishes. For the required example programs this is a natural
-  number (`VNum n`).
+- **Input:** `input [v0, v1, ...]` (and CLI arguments in order) initializes locations `Loc 0`, `Loc 1`, ... in sequence, with all remaining locations defaulting to `VNum 0`. In concrete syntax, `x0`, `x1`, ... map to fixed locations `Loc 0`, `Loc 1`, ..., while other variable names are allocated to available locations without colliding with fixed `x<n>` slots.
+- **Output:** `result` returns the value stored in `Loc 0` upon program completion.
 
-## Example programs
+## Language Overview
+
+**MACAL** provides assignment, sequencing, conditionals, loops, and boolean expressions alongside matrix and dual-number constructs[cite: 2, 3]:
+
+| Concrete Syntax | Abstract Syntax | Meaning |
+|---|---|---|
+| `[[1,2],[3,4]]` | `CMat [[Cal]]` | Matrix literal with expression entries (rows must have uniform length)[cite: 2, 3] |
+| `A + B`, `A - B`, `A * B` | `CPlus`, `CSub`, `CMult` | Element-wise operations (NumPy-style): number-number, same-shape matrix-matrix, or number-matrix |
+| `A @ B` | `CMatMul` | Matrix multiplication[cite: 2, 3] |
+| `M[i,j]` | `CIndex` | Element at row `i`, column `j` (0-based)[cite: 3] |
+| `eps` | `CEps` | Dual number $0 + 1\varepsilon$ with $\varepsilon^2 = 0$[cite: 2, 3] |
+| `tangent(e)` | `CTangent` | Extracts the $\varepsilon$ component (derivative) of a dual number[cite: 4] |
+| `primal(e)` | `CPrimal` | Extracts the real component (value) of a dual number[cite: 4] |
+
+Values are `VNum`, `VDual`, and `VMat`[cite: 3, 5]. Dual numbers follow $(a + b\varepsilon) + (c + d\varepsilon) = (a + c) + (b + d)\varepsilon$ and $(a + b\varepsilon)(c + d\varepsilon) = ac + (ad + bc)\varepsilon$, with plain numbers lifted as $n + 0\varepsilon$[cite: 3].
+
+## Example Programs
+
+### AST Examples (`src/Examples.hs`)
 
 | Program | Input | Output | Notes |
 |---|---|---|---|
-| `add` | m, n | m + n | |
-| `half` | n | ⌊n/2⌋ | Repeated subtraction, no division |
-| `fact` | n | n! | 0! = 1 |
-| `fib` | n | Fₙ | Loop that adds the previous two terms |
-| `matFib` | n | Fₙ | Multiplies by `[[1,1],[1,0]]` n times and reads entry `[0,1]` |
-| `housePricePred` | an n×4 matrix | an n×1 matrix | Predicts house prices with `X @ w + b` |
+| `add` | `m, n` | `m + n` | Addition |
+| `half` | `n` | `⌊n/2⌋` | Repeated subtraction without division |
+| `fact` | `n` | `n!` | Factorial (`0! = 1`) |
+| `fib` | `n` | `Fₙ` | Iterative Fibonacci |
+| `matFib` | `n` | `Fₙ` | Matrix exponentiation by `[[1,1],[1,0]]`, reading `[0,1]` |
+| `housePricePred` | `n×4` matrix | `n×1` matrix | Computes `X @ w + b` with fixed weights `w = (3, 10, 15, -2)` and bias `b = 50`[cite: 2] |
+| `derivativeofxn` | `a, n` | `f'(a)` | Forward-mode AD for $x^n$ at $x = a$ |
+| `getDual` / `derivativePoly` / `derivative` | polynomial matrix, `a` (`n`) | `f'(a)` | Forward-mode AD for polynomial terms $c \cdot x^e$[cite: 2] |
 
-`matFib` shows off Macal's matrix features: matrix literals, `@`,
-indexing, and variables that hold matrices. To see the matrix it builds:
+### Concrete Syntax Examples (`examples/`)
 
-```haskell
-exec matFib (input [VNum 10]) (Loc 1)     -- VMat [[89,55],[55,34]]
-```
+Programs in `examples/` (such as `add.mx`, `half.mx`, `fact.mx`, `fib.mx`, `matfib.mx`, `derivativeofxn.mx`, and `polyderivative.mx`) mirror the AST examples using concrete syntax (`:=`, `;`, `if ... then ... else ...`, `while ... do { ... }`, `*`, `@`, `M[i,j]`, `eps`, `tangent(...)`)[cite: 3].
 
-`housePricePred` is a small multiple linear regression. Each row of the
-input is one house: area (m²), floors, bedrooms and age (years). It
-multiplies the data by fixed weights `w = (3, 10, 15, -2)` and adds a
-bias `b = 50`, giving one predicted price (in £k) per house. The weights
-are made up, and the program only predicts; it does not train.
+## Precision and Notes
 
-An example program for dual numbers is planned.
+- Numbers use Haskell `Integer` (arbitrary precision, no fractional values)[cite: 3, 5].
+- Dual numbers do not undergo shape checking[cite: 2].
+- Matrix shape mismatches in `+`, `-`, `*`, and `@`, out-of-bounds indexing, `@` on empty matrices, and invalid dual-number operations raise runtime errors during evaluation[cite: 2, 3].
 
-## Overview
+## Repository Layout
 
-Macal keeps all of IMP: assignment, sequencing, `if`, `while`, and
-boolean expressions. It adds the following expressions.
-
-| Concrete syntax (planned) | Abstract syntax | Meaning |
-|---|---|---|
-| `[[1,2],[3,4]]` | `CMat [[Cal]]` | Matrix literal. Entries can be expressions. |
-| `A + B`, `A - B`, `A * B` | `CPlus`, `CSub`, `CMult` | Element-wise, like NumPy. Works on number with number, matrix with matrix (same shape), and number with matrix. |
-| `A @ B` | `CMatMul` | Linear-algebra matrix product |
-| `M[i,j]` | `CIndex` | Entry in row i, column j (0-based) |
-| `eps` | `CEps` | The dual number 0 + 1ε, where ε² = 0 |
-| `tangent(e)` | `CTangent` | The ε part of a dual number (the derivative) |
-| `primal(e)` | `CPrimal` | The ordinary part of a dual number (the value) |
-
-Values are numbers (`VNum`), dual numbers (`VDual`) and matrices (`VMat`).
-
-Dual numbers follow the usual rules: `(a + bε) + (c + dε) = (a + c) + (b + d)ε`
-and `(a + bε)(c + dε) = ac + (ad + bc)ε`. A number `n` used with a dual
-number is treated as `n + 0ε`. To differentiate an expression with respect
-to `x`, give `x` the value `a + eps`; `tangent` of the result is the
-derivative at `a`.
-
-## Precision and limitations
-
-- All numbers are Haskell `Integer`, so they do not overflow (for
-  example, `matFib` on 100 gives the exact 21-digit result). There are no
-  fractional numbers.
-- Shapes are checked when the program runs. `+`, `-` and `*` on two
-  matrices of different shapes, or `@` where the number of columns on the
-  left does not match the number of rows on the right, stop with an error.
-  Shapes are not checked before the program runs.
-- An index out of range causes a Haskell runtime error.
-- `@` on an empty matrix causes a Haskell runtime error.
-- Dual numbers cannot be put inside matrices or combined with matrices.
-
-## Repository layout
-
-```
+```text
 macal/
+├── .git/
+├── .gitignore
+├── macal.exe
 ├── README.md
 ├── src/
-│   ├── Syntax.hs     -- abstract syntax and value types
-│   ├── Eval.hs       -- evaluator (big-step semantics)
-│   ├── examples.hs   -- example programs
-│   ├── Parser.hs     -- parser (not started)
-│   └── Main.hs       -- command-line entry point (not started)
-└── examples/         -- example programs in concrete syntax (for the parser, mostly empty for now)
+│   ├── Syntax.hs     -- abstract syntax, locations, and value types
+│   ├── Eval.hs       -- big-step evaluator and runtime checks
+│   ├── Check.hs      -- type/environment checking helpers
+│   ├── Parser.hs     -- lexer and parser for concrete syntax
+│   ├── Examples.hs   -- AST example programs
+│   └── Main.hs       -- CLI entry point
+└── examples/         -- concrete syntax (.mx) programs
 ```
