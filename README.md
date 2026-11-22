@@ -2,7 +2,7 @@
 
 **MACAL** (**ma**trix **cal**culation) is a minimalist imperative programming language that unifies scalars, two-dimensional matrices, and dual numbers as first-class concepts for matrix computation and forward-mode automatic differentiation. The interpreter is implemented in Haskell, supporting both concrete syntax programs (`.mx` files via the CLI) and direct AST execution in GHCi.
 
-> **Note on AI Assistance & Troubleshooting:** This `README.md`, `src/Parser.hs`, and `src/Main.hs` were generated with AI assistance, and the AI-generated `Parser.hs` and `Main.hs` were subsequently debugged and refined through troubleshooting so that they conform to **MACAL** grammar rules, fixed `x<n>` location mapping, and CLI argument handling.
+> **Note on AI Assistance & Troubleshooting:** This `README.md`, `src/Parser.hs`, and `src/Main.hs` were generated with AI assistance, and the AI-generated `Parser.hs` and `Main.hs` were subsequently debugged and refined by me through troubleshooting so that they conform to **MACAL** grammar rules, fixed `x<n>` location mapping, and CLI argument handling.
 
 ## Requirements
 
