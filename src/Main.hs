@@ -39,7 +39,7 @@ main = do
             exitFailure
           Right cliVals -> do
             let env0 = inputEnv cliVals
-                _env1 = checkCom env0 prog
+                env1 = checkCom env0 prog
                 st0 = input cliVals
                 st1 = exec prog st0
-            print (result st1)
+            env1 `seq` print (result st1)

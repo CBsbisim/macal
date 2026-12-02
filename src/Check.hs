@@ -40,26 +40,46 @@ checkCal env (CMatMul a b) = case (checkCal env a, checkCal env b) of
 checkCal env (CIndex m i j) = case (checkCal env m, checkCal env i, checkCal env j) of 
     (TMat r c, TNum, TNum) -> TNum
     _ -> error "Indexing requires a matrix and two numbers"
+-- dual numbers are treated as numbers by the shape checker
+checkCal env CEps = TNum
+checkCal env (CTangent e) = case checkCal env e of
+    TNum -> TNum
+    _ -> error "tangent expects a number or dual number"
+checkCal env (CPrimal e) = case checkCal env e of
+    TNum -> TNum
+    _ -> error "primal expects a number or dual number"
 
--- type checking for commands
+-- locations assigned anywhere in a command
+assigned :: Com -> [Loc]
+assigned CSkip = []
+assigned (CAssign l _) = [l]
+assigned (CSeq c1 c2) = assigned c1 ++ assigned c2
+assigned (CIf _ c1 c2) = assigned c1 ++ assigned c2
+assigned (CWhile _ c) = assigned c
+
+-- type checking for commands (strict: errors are raised as soon as the result is forced)
 checkCom :: TyEnv -> Com -> TyEnv
-checkCom env (CAssign l e) = 
+checkCom env CSkip = env
+checkCom env (CAssign l e) =
     let t = checkCal env e
-    in \loc -> if loc == l then t else env loc
-checkCom env (CSkip) = env
-checkCom env (CSeq c1 c2) = checkCom (checkCom env c1) c2
-
-checkCom env (CIf _ c1 c2) = 
+    in t `seq` (\loc -> if loc == l then t else env loc)
+checkCom env (CSeq c1 c2) =
+    let env1 = checkCom env c1
+    in env1 `seq` checkCom env1 c2
+checkCom env (CIf _ c1 c2) =
     let env1 = checkCom env c1
         env2 = checkCom env c2
-    in \loc -> if env1 loc == env2 loc 
-            then env1 loc 
-            else error "Type mismatch in branches of if statement"
-checkCom env (CWhile _ c)  = 
+        ls = assigned c1 ++ assigned c2
+    in env1 `seq` env2 `seq`
+       if all (\l -> env1 l == env2 l) ls
+         then env1
+         else error "Type mismatch in branches of if statement"
+checkCom env (CWhile _ c) =
     let env' = checkCom env c
-    in \loc -> if env' loc == env loc 
-            then env loc 
-            else error "Type mismatch in while loop body"
+    in env' `seq`
+       if all (\l -> env' l == env l) (assigned c)
+         then env
+         else error "Type mismatch in while loop body"
 
 -- initial enviroment for type checking
 typeOf :: Value -> Ty
